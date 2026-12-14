@@ -117,7 +117,7 @@ tfoot input:focus{border-color:#fff;background:rgba(255,255,255,.22)}
 .mrad:has(input:checked){border-color:var(--sky);background:#e8f5fd}
 .mrad input{margin-top:2px;accent-color:var(--sky)}
 .k-esf{--c:#dbeafe;--b:#2563eb}.k-eap,.k-eapp{--c:#dcfce7;--b:#16a34a}.k-esb{--c:#ede9fe;--b:#7c3aed}
-.k-emulti{--c:#fef3c7;--b:#d97706}.k-ecr{--c:#fce7f3;--b:#db2777}.k-vinc{--c:#ccfbf1;--b:#0d9488}
+.k-outras{--c:#e2e8f0;--b:#475569}.k-emulti{--c:#fef3c7;--b:#d97706}.k-ecr{--c:#fce7f3;--b:#db2777}.k-vinc{--c:#ccfbf1;--b:#0d9488}
 .chipbox input{border:none;outline:none;background:transparent;font-size:12px;min-width:60px;flex:1;padding:4px 2px;color:var(--ink)}
 .chipbox input::placeholder{color:#b6c2d1}
 .chip-edit{font:inherit;font-weight:700;border:none;background:#fff;outline:2px solid var(--sky);border-radius:3px;width:120px;padding:0 3px}
@@ -242,6 +242,16 @@ table.hist td{font-size:12px}
 .btn-warn{background:#d97706;color:#fff}.btn-warn:hover{background:#b45309}
 .ignbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fffbeb;border:1px dashed #fcd34d;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:12.5px;color:#92400e}
 .apont.ignbox{background:#fffbeb;border-color:#fcd34d}.apont.ignbox h4{color:#92400e}
+.qsrv{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.3px;color:#1e3a8a;background:#dbeafe;border:1px solid #93c5fd;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.qsrv.sm{padding:1px 4px;margin-right:3px}
+.btn-sm.on{background:#dbeafe;border-color:#3b82f6;color:#1e3a8a}
+.bexp{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:9999px;padding:4px 10px;cursor:pointer;white-space:nowrap;background:#fff}
+.bexp input{width:15px;height:15px;accent-color:#7c3aed;margin:0;cursor:pointer}
+.bexp.on{color:#5b21b6;background:#ede9fe;border-color:#c4b5fd}
+.bexp-n{display:inline-block;font-size:10.5px;font-weight:800;color:#5b21b6;background:#ede9fe;border:1px solid #c4b5fd;border-radius:6px;padding:2px 8px}
+.cpanel{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eff6ff;border:1px solid #bfdbfe;border-left:6px solid #2563eb;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--ink)}
+.cpanel > div{flex:1;min-width:280px}
+.mlist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;margin:4px 0;font-size:12.5px}
 .qcard.desc{border-left-color:#94a3b8;background:#f8fafc}
 .qcard.desc .qest{color:#64748b;text-decoration:line-through;text-decoration-color:#94a3b8}
 .qstatus.desc{background:#64748b;color:#fff}
@@ -341,8 +351,9 @@ const SEED = {"competencia":"202611","tabs":{"leste":{"rows":[{"nome":"CAPS AD I
 /* ================= CONFIGURAÇÃO ================= */
 const COLS = {
   esf:{l:'ESF'}, eap:{l:'EAP'}, eapp:{l:'EAPP'}, esb:{l:'ESB'},
-  emulti:{l:'eMulti'}, ecr:{l:'eCR'}, vinc:{l:'Unidades Vinculadas'}
+  emulti:{l:'eMulti'}, ecr:{l:'eCR'}, outras:{l:'Outras equipes'}, vinc:{l:'Unidades Vinculadas'}
 };
+if (!SEED.tabs.central) SEED.tabs.central = {rows:[], obs:[]};
 const TABS = [
   {id:'leste',     nome:'DISA LESTE',  titulo:'Gestor Mapeado Leste',  tipo:'mapa', cols:['esf','eap','esb','emulti','vinc']},
   {id:'norte',     nome:'DISA NORTE',  titulo:'Gestor Mapeado Norte',  tipo:'mapa', cols:['esf','eap','esb','emulti','vinc']},
@@ -355,6 +366,7 @@ const TABS = [
   {id:'indigena',  nome:'SAÚDE INDÍGENA', titulo:'Saúde Indígena',     tipo:'blocos'},
   {id:'thomas',    nome:'FUND. DR. THOMAS', titulo:'Fundação Dr. Thomas', tipo:'blocos'},
   {id:'isolados',  nome:'ISOLADOS',    titulo:'Consultórios Isolados', tipo:'mapa', cols:['esf','eap','esb']},
+  {id:'central',   nome:'CENTRAL',     titulo:'Central — estabelecimentos com base enviada', tipo:'mapa', cols:['esf','eap','esb','emulti','outras','vinc']},
   {id:'qrp',       nome:'⇪ ANALISAR ENVIOS', titulo:'Análise de envios', tipo:'qrp'},
   {id:'imp',       nome:'⇩ IMPORTAÇÃO (BCK)', titulo:'Importação (BCK)', tipo:'imp'},
   {id:'ctrl',      nome:'📋 CONTROLE DE ENVIOS', titulo:'Controle de envios', tipo:'ctrl'},
@@ -398,6 +410,9 @@ function load(){
       if (old.hist) novo.hist = old.hist;
       if (old.qrpIgn) novo.qrpIgn = old.qrpIgn;
       if (old.qrpDesc) novo.qrpDesc = old.qrpDesc;
+      if (old.qrpSrv) novo.qrpSrv = old.qrpSrv;
+      if (old.baseExp) novo.baseExp = old.baseExp;
+      if (old.centralInfo) novo.centralInfo = old.centralInfo;
       novo.seedVer = SEED_VER; seedAtualizado = true;
       try { localStorage.setItem(KEY, JSON.stringify(novo)); } catch(_){}
       return novo;
@@ -498,7 +513,7 @@ function renderMapa(tab){
   return `<div class="section">
     <div class="section-head"><div><h3>${esc(tab.titulo)} — Competência ${esc(state.competencia)}</h3>
       <div class="sub">Qtde. Equipes = ${tc.map(k=>COLS[k].l).join(' + ')} · Qtde. EAS = Estabelecimento${cols.includes('vinc')?' + Unidades Vinculadas':''}</div></div></div>
-    ${kpis(tab)}
+    ${tab.id==='central' ? centralPainel() : ''}${kpis(tab)}
     <div class="table-wrap"><table class="grid">${colgroup(cols.length,[70,58,124,34])}
       <thead><tr><th>Estabelecimento</th>${cols.map(k=>`<th>${COLS[k].l}</th>`).join('')}<th class="num">Qtde. Equipes</th><th class="num">Qtde. EAS</th><th class="num">Classificação</th><th></th></tr></thead>
       <tbody>${rows.length ? rows.map(([r,i]) => `<tr data-row="${i}">
@@ -874,7 +889,7 @@ function allRows(){
 }
 function findRow(id){ return allRows().find(x => x.row.id === id); }
 /* --- pasta do envio: DISTRITO-ID_NNNN-ESTABELECIMENTO-final|previa-DDMMAAAAHHMMSS --- */
-const DIST_TABS = {LESTE:['leste'], NORTE:['norte'], SUL:['sul'], OESTE:['oeste','centr','mmt'], RURAL:['centr'], CENTRAL:['samu','mmt','centr'], PRISIONAIS:['prisionais']};
+const DIST_TABS = {LESTE:['leste'], NORTE:['norte'], SUL:['sul'], OESTE:['oeste','centr','mmt'], RURAL:['centr'], CENTRAL:['central','samu','mmt','centr'], PRISIONAIS:['prisionais']};
 function parsePasta(nome){
   const m = String(nome).trim().match(/^([A-Za-zÀ-ÿ ]+?)\s*-\s*ID[\s_-]*(\d+)\s*-\s*(.+?)\s*-\s*(pr[eé]via|final)\s*(?:-\s*(\d{8,14}))?\s*$/i);
   if (!m) return {padrao:false, raw:nome, nome:String(nome).trim()};
@@ -997,7 +1012,7 @@ function analisar(f){
     let mainFound = false;
     ests.forEach(e => {
       const ek = estKey(e.nome);
-      if (!mainFound && (ek===mainKey || (ek.length>4 && mainKey.includes(ek)) || f.mainCnes===e.cnes)){ mainFound = true; f.mainCnes = e.cnes; res.ests.push({cnes:e.cnes, nome:e.nome, gestor:'Estabelecimento principal', st:'ok'}); return; }
+      if (!mainFound && (ek===mainKey || (ek.length>4 && mainKey.includes(ek)) || f.mainCnes===e.cnes || (x.row.cnes && x.row.cnes===e.cnes))){ mainFound = true; f.mainCnes = e.cnes; res.ests.push({cnes:e.cnes, nome:e.nome, gestor:'Estabelecimento principal', st:'ok'}); return; }
       const v = vinc.find(v => !v.used && (v.key===ek || ek.endsWith(v.key) || v.key.endsWith(ek)));
       if (v){ v.used = true; res.ests.push({cnes:e.cnes, nome:e.nome, gestor:`Vinculada: ${v.v}`, st:v.off?'off':'ok'});
         if (v.off) res.apont.push(`Unidade ${e.nome} foi exportada, mas está marcada como DESATIVADA no Gestor Mapeado.`); }
@@ -1132,7 +1147,7 @@ function rowOptions(sel){
   return `<option value="">— selecione o estabelecimento —</option>` + Object.entries(groups).map(([g,xs]) =>
     `<optgroup label="${esc(g)}">${xs.map(x=>`<option value="${x.row.id}"${x.row.id===sel?' selected':''}>${esc(x.row.nome)}${x.bloco&&x.base?' (base centralizada)':''}</option>`).join('')}</optgroup>`).join('');
 }
-let qf = {q:'', dist:'', envio:'', st:'', ver:'', ord:''};
+let qf = {q:'', dist:'', envio:'', st:'', ver:'', ord:'', srv:''};
 const versoesAceitas = () => String(cfg().versao || '').split(/[,;\s]+/).filter(Boolean);
 const versaoEnvio = f => f.data?.versao || f.data?.versaoArq || '';
 const qName = (f, r) => (f.pasta && f.pasta.nome) || (r && r.x ? r.x.row.nome : (f.data?.estabelecimentos[0]?.nome || f.nome));
@@ -1170,6 +1185,7 @@ function qVisible(list){
   return out.filter(f => {
     if (qf.dist && (f.pasta?.distrito||'') !== qf.dist) return false;
     if (qf.ver && (f.erro ? '' : versaoEnvio(f)) !== qf.ver) return false;
+    if (qf.srv === 'S' && !srvDe(f)) return false; if (qf.srv === 'N' && (srvDe(f) || descDe(f))) return false;
     if (qf.envio==='FINAL' || qf.envio==='PRÉVIA') if ((f.pasta?.envio||'') !== qf.envio) return false;
     if (qf.st){ const dsc = !!descDe(f), ok = envioOk(f);
       if (qf.st==='D' && !dsc) return false; if (qf.st==='V' && !ok) return false; if (qf.st==='R' && (ok || dsc)) return false; if (qf.st==='A' && dsc) return false; }
@@ -1197,9 +1213,11 @@ function renderQrp(){
           ${dsc ? `<span class="qcount" title="${esc(dsc.motivo)}">${esc(dsc.motivo.length>60 ? dsc.motivo.slice(0,60)+'…' : dsc.motivo)}</span>` : ign ? `<span class="qcount ign">críticas ignoradas</span>` : !r.ok ? `<span class="qcount">${r.nCrit} crítica(s) · ${r.apont.length} apontamento(s)</span>` : ''}
           ${f.pasta?.data ? `<span class="qcount">enviado ${esc(f.pasta.data)}</span>` : ''}
           ${versaoEnvio(f) ? `<span class="qver ${versoesAceitas().includes(versaoEnvio(f))?'':'bad'}">v${esc(versaoEnvio(f))}</span>` : ''}
+          ${srvDe(f) ? `<span class="qsrv" title="Importada na base servidor por ${esc(srvDe(f).resp||'—')}${srvDe(f).obs?' — '+esc(srvDe(f).obs):''}">🗄 IMPORTADA NO SERVIDOR · ${fmtTs(srvDe(f).ts).slice(0,10)}</span>` : ''}
         </button>
         <div class="qacts">
           <button class="btn btn-ghost btn-sm" data-qre="${f.id}" title="Reanalisar este envio">↻</button>
+          <button class="btn btn-ghost btn-sm${srvDe(f)?' on':''}" data-qsrv="${f.id}" title="${srvDe(f)?'Desfazer marcação de importação no servidor':'Assinalar como importada na base servidor'}">🗄</button>
           <button class="btn btn-ghost btn-sm" data-qdesc="${f.id}" title="${dsc?'Considerar o envio novamente':'Desconsiderar o envio (com justificativa)'}">${dsc?'Considerar':'⊘'}</button>
           <button class="btn btn-ghost btn-sm" data-qpdf="${f.id}" title="PDF para o estabelecimento">⬇ PDF</button>
           <button class="del" data-qrm="${f.id}" title="Remover">🗑</button>
@@ -1214,6 +1232,7 @@ function renderQrp(){
         <span class="sep"></span>
         <button class="btn btn-ghost" data-qre="${f.id}">↻ Reanalisar</button>
         <button class="btn btn-ghost" data-qsub="${f.id}" title="Use quando o estabelecimento reenviar os arquivos">Substituir arquivos…</button>
+        <button class="btn btn-ghost" data-qsrv="${f.id}">${srvDe(f) ? '↺ Desfazer importação no servidor' : '🗄 Assinalar importação no servidor'}</button>
         <button class="btn ${dsc?'btn-ghost':'btn-danger-ghost'}" data-qdesc="${f.id}">${dsc?'↺ Considerar novamente':'⊘ Desconsiderar envio…'}</button>
         <button class="btn btn-success" data-qpdf="${f.id}">⬇ PDF para o estabelecimento</button>
       </div>
@@ -1260,7 +1279,7 @@ function renderQrp(){
       <div class="kpi"><div class="l">Versões aceitas do SCNES</div><div class="v"><input id="qver" value="${esc(versoesAceitas().join(', '))}" title="Uma ou mais versões, separadas por vírgula (ex.: 4.8.60, 4.8.70)"></div><div class="qcount">separe por vírgula quando a versão mudar durante a competência</div></div>
       <div class="kpi"><div class="l">Tipo exigido</div><div class="v sm">Completa</div></div>
       <div class="kpi"><div class="l">Destino exigido</div><div class="v sm">Município P. Gestão</div></div>
-      ${qrpFiles.length?`<div class="kpi"><div class="l">Envios</div><div class="v">${qrpFiles.length}</div></div><div class="kpi main"><div class="l">Validados</div><div class="v">${ok}</div></div><div class="kpi main" style="background:#9f1239;border-color:#9f1239"><div class="l" style="color:#fecdd3">Rejeitados</div><div class="v">${ativos.length-ok}</div></div>${nDesc?`<div class="kpi"><div class="l">Desconsiderados</div><div class="v" style="color:#64748b">${nDesc}</div></div>`:''}`:''}
+      ${qrpFiles.length?`<div class="kpi"><div class="l">Envios</div><div class="v">${qrpFiles.length}</div></div><div class="kpi main"><div class="l">Validados</div><div class="v">${ok}</div></div><div class="kpi main" style="background:#9f1239;border-color:#9f1239"><div class="l" style="color:#fecdd3">Rejeitados</div><div class="v">${ativos.length-ok}</div></div><div class="kpi"><div class="l">🗄 Importadas no servidor</div><div class="v" style="color:#1d4ed8">${qrpFiles.filter(srvDe).length}</div></div>${nDesc?`<div class="kpi"><div class="l">Desconsiderados</div><div class="v" style="color:#64748b">${nDesc}</div></div>`:''}`:''}
     </div>
     <div class="drop" id="drop">
       <input type="file" id="qrpIn" accept=".qrp,.QRP" multiple hidden>
@@ -1278,6 +1297,7 @@ function renderQrp(){
       <select id="qfe"><option value="">Final e prévia</option><option value="FINAL"${qf.envio==='FINAL'?' selected':''}>Somente FINAL</option><option value="PRÉVIA"${qf.envio==='PRÉVIA'?' selected':''}>Somente PRÉVIA</option><option value="ULTIMO"${qf.envio==='ULTIMO'?' selected':''}>Último envio de cada estabelecimento</option></select>
       <select id="qfv"><option value="">Todas as versões</option>${[...new Set(qrpFiles.map(f => f.erro ? '' : versaoEnvio(f)).filter(Boolean))].sort(cmpVer).map(v => `<option value="${v}"${qf.ver===v?' selected':''}>Versão ${v} (${qrpFiles.filter(f=>!f.erro && versaoEnvio(f)===v).length})${versoesAceitas().includes(v)?' ✔':''}</option>`).join('')}</select>
       <select id="qfs"><option value="">Todas as situações</option><option value="A"${qf.st==='A'?' selected':''}>Ocultar desconsiderados</option><option value="V"${qf.st==='V'?' selected':''}>Somente VALIDADOS</option><option value="R"${qf.st==='R'?' selected':''}>Somente REJEITADOS</option><option value="D"${qf.st==='D'?' selected':''}>Somente DESCONSIDERADOS</option></select>
+      <select id="qfi" title="Importação na base servidor"><option value="">Base servidor: todas</option><option value="S"${qf.srv==='S'?' selected':''}>🗄 Importadas no servidor</option><option value="N"${qf.srv==='N'?' selected':''}>Ainda não importadas</option></select>
       <select id="qfo" title="Ordenação"><option value="">Ordenar: distrito e ID</option><option value="id_asc"${qf.ord==='id_asc'?' selected':''}>ID: menor → maior</option><option value="id_desc"${qf.ord==='id_desc'?' selected':''}>ID: maior → menor</option><option value="data_desc"${qf.ord==='data_desc'?' selected':''}>Data: mais recente → mais antiga</option><option value="data_asc"${qf.ord==='data_asc'?' selected':''}>Data: mais antiga → mais recente</option></select>
       <span class="sep"></span>
       <span class="qcount">${vis.length} de ${qrpFiles.length}</span>
@@ -1433,6 +1453,7 @@ document.addEventListener('change', e => {
   if (e.target.id==='qfs'){ qf.st = e.target.value; render(); }
   if (e.target.id==='qfv'){ qf.ver = e.target.value; render(); }
   if (e.target.id==='qfo'){ qf.ord = e.target.value; render(); }
+  if (e.target.id==='qfi'){ qf.srv = e.target.value; render(); }
 });
 document.addEventListener('input', e => { if (e.target.id==='qq'){ qf.q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#qq'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } });
 document.addEventListener('click', e => {
@@ -1580,7 +1601,7 @@ function renderImp(){
     ${!qrpFiles.length ? `<div class="empty" style="background:#fff;border:1px solid var(--line);border-radius:12px">Nenhum envio analisado ainda. Analise as pastas na aba <b>⇪ ANALISAR ENVIOS</b> e volte aqui.</div>` : `
     ${semPasta ? `<div class="apont aviso"><h4>Atenção</h4>${semPasta} protocolo(s) validado(s) foram carregados como arquivo solto (sem pasta) e não têm .bck associado — não entram na importação.</div>` : ''}
     <div class="table-wrap" style="margin-top:6px"><table class="qt">
-      <thead><tr><th style="width:34px"><input type="checkbox" id="impAll"${cands.length && cands.every(impMarcado)?' checked':''}></th><th>Distrito</th><th>ID</th><th>Estabelecimento</th><th>Envio</th><th>Arquivo .bck</th><th class="num">Tamanho</th><th>Situação</th></tr></thead>
+      <thead><tr><th style="width:34px"><input type="checkbox" id="impAll"${cands.length && cands.every(impMarcado)?' checked':''}></th><th>Distrito</th><th>ID</th><th>Estabelecimento</th><th>Envio</th><th>Arquivo .bck</th><th class="num">Tamanho</th><th>Situação</th><th>Base servidor</th></tr></thead>
       <tbody>${cands.map(c => { const p = c.f.pasta||{}, it = impRun?.itens.find(i => i.f===c.f);
         return `<tr><td><input type="checkbox" data-imp="${c.f.id}"${impMarcado(c)?' checked':''}${impRun?.st==='run'?' disabled':''}></td>
           <td>${p.padrao?`<span class="qdist">${esc(p.distrito)}</span>`:'—'}</td><td>${p.padrao?`<span class="qid">${esc(p.id)}</span>`:'—'}</td>
@@ -1588,12 +1609,14 @@ function renderImp(){
           <td>${p.padrao?`<span class="qenvio ${p.envio==='FINAL'?'final':'previa'}">${p.envio}</span>`:'—'}</td>
           <td style="font-family:ui-monospace,Consolas,monospace;font-size:11.5px">${esc(c.bck)}</td>
           <td class="num">${fmtBytes(c.f.bckSz?.[c.bck])}</td>
-          <td id="imp-${c.f.id}">${it ? `<span class="pill ${ST_IMP[it.st][0]}">${ST_IMP[it.st][1]}${it.st==='copy'||it.st==='ver'?' '+(it.pct||0)+'%':''}</span>${it.msg?`<div class="qcount">${esc(it.msg)}</div>`:''}` : '<span class="pill muted">—</span>'}</td></tr>`; }).join('')
-        || '<tr><td colspan="8" class="empty">Nenhum envio VALIDADO com arquivo .bck. Corrija os rejeitados e reanalise.</td></tr>'}</tbody>
+          <td id="imp-${c.f.id}">${it ? `<span class="pill ${ST_IMP[it.st][0]}">${ST_IMP[it.st][1]}${it.st==='copy'||it.st==='ver'?' '+(it.pct||0)+'%':''}</span>${it.msg?`<div class="qcount">${esc(it.msg)}</div>`:''}` : '<span class="pill muted">—</span>'}</td>
+          <td>${srvDe(c.f) ? `<span class="qsrv" title="${esc(srvDe(c.f).resp||'')}">🗄 Importada ${fmtTs(srvDe(c.f).ts).slice(0,10)}</span>` : `<button class="btn btn-ghost btn-sm" data-qsrv="${c.f.id}">Assinalar</button>`}</td></tr>`; }).join('')
+        || '<tr><td colspan="9" class="empty">Nenhum envio VALIDADO com arquivo .bck. Corrija os rejeitados e reanalise.</td></tr>'}</tbody>
     </table></div>
     <div class="qstage-foot" style="margin-top:16px">
       <div class="hint" style="max-width:720px">Ao clicar, selecione <b>a mesma pasta usada na análise</b> (ex.: <code>K:\\envios\\09.2026</code>) e autorize a edição. O sistema cria a subpasta <b>${PASTA_IMP}</b> e copia cada .bck byte a byte, mantendo nome, tipo e tamanho; em seguida compara a cópia com o original. Os arquivos originais não são alterados. Arquivos que já existam na pasta com conteúdo diferente <b>não</b> são sobrescritos.</div>
       <span class="sep"></span>
+      <button class="btn btn-ghost" id="impSrv"${sel.length?'':' disabled style="opacity:.5;cursor:not-allowed"'} title="Depois de importar no SCNES do servidor">🗄 Assinalar ${sel.length} selecionado(s) como importado(s) no servidor</button>
       ${impRun?.st==='done' ? `<button class="btn btn-ghost" id="impPdf">⬇ Relatório da importação (PDF)</button>` : ''}
       <button class="btn btn-success" id="impGo"${!suporte||!sel.length||impRun?.st==='run'?' disabled style="opacity:.5;cursor:not-allowed"':''}>${impRun?.st==='run'?'Copiando…':`⇩ Importação (BCK) — copiar ${sel.length} arquivo(s)`}</button>
     </div>
@@ -1726,9 +1749,9 @@ document.addEventListener('click', e => {
 });
 
 /* ================= HISTÓRICO DE ALTERAÇÕES (motivo obrigatório) ================= */
-const LOG_COLS = ['esf','eap','eapp','esb','emulti','ecr','vinc'];
+const LOG_COLS = ['esf','eap','eapp','esb','emulti','ecr','outras','vinc'];
 const isLog = k => LOG_COLS.includes(k);
-const ACOES = ['Inclusão','Alteração','Desativação','Reativação','Remanejamento','Realce','Remoção de realce','Exclusão','Críticas ignoradas','Críticas reconsideradas','Reanálise','Envio desconsiderado','Envio reconsiderado','Outros'];
+const ACOES = ['Inclusão','Alteração','Desativação','Reativação','Remanejamento','Realce','Remoção de realce','Exclusão','Críticas ignoradas','Críticas reconsideradas','Reanálise','Envio desconsiderado','Envio reconsiderado','Importação no servidor','Importação desfeita','Atualização pelos envios','Base final exportada','Exportação desfeita','Pastas criadas','Outros'];
 let histF = {q:'', tab:'', acao:'', row:''};
 const tabNome = path => (TABS.find(t => t.id === String(path).split('.')[0]) || {}).nome || '-';
 const fmtTs = ts => new Date(ts).toLocaleString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1745,7 +1768,7 @@ function pedirMotivo(o){
   return new Promise(resolve => {
     let resp = ''; try { resp = localStorage.getItem(KEY+'.resp') || ''; } catch(_){}
     const wrap = document.createElement('div'); wrap.className = 'modal';
-    const tipos = o.tipos || ACOES.filter(a => !/Críticas|realce|Realce|Reanálise|Envio /.test(a));
+    const tipos = o.tipos || ACOES.filter(a => !/Críticas|realce|Realce|Reanálise|Envio |Importação|Atualização pelos|Base final|Exportação desfeita|Pastas criadas/.test(a));
     wrap.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">
       <div class="mhead">${esc(o.titulo || 'Registrar motivo da alteração')}</div>
       <div class="mres">${o.linhas.map(l => `<div>${l}</div>`).join('')}</div>
@@ -1755,7 +1778,7 @@ function pedirMotivo(o){
         <label class="mrad"><input type="radio" name="mConta" value="0" checked> <span><b>Não contar</b> — a equipe/unidade sai da Qtde.</span></label>
         <label class="mrad"><input type="radio" name="mConta" value="1"> <span><b>Continuar contando</b> — fica desativada, mas aparece na Qtde.</span></label></div>` : ''}
       <label class="mlab">Tipo de alteração<select id="mTipo">${tipos.map(t => `<option${t===o.tipo?' selected':''}>${t}</option>`).join('')}</select></label>
-      <label class="mlab"><span>Motivo <span class="req">*</span></span><textarea id="mMot" rows="3" placeholder="Descreva o motivo (ex.: equipe desativada no SCNES por falta de profissional; remanejada conforme memorando nº…)"></textarea></label>
+      <label class="mlab"><span>${esc(o.rotuloMotivo || 'Motivo')} ${o.motivoOpcional ? '' : '<span class="req">*</span>'}</span><textarea id="mMot" rows="3" placeholder="Descreva o motivo (ex.: equipe desativada no SCNES por falta de profissional; remanejada conforme memorando nº…)"></textarea></label>
       <label class="mlab">Responsável<input id="mResp" value="${esc(resp)}" placeholder="Nome de quem registra"></label>
       <div class="merr" id="mErr"></div>
       <div class="mfoot"><button class="btn btn-danger-ghost" id="mNo">Cancelar</button><button class="btn btn-success" id="mOk">Confirmar e registrar</button></div>
@@ -1774,7 +1797,7 @@ function pedirMotivo(o){
     wrap.addEventListener('mousedown', ev => { if (ev.target === wrap) close(null); });
     q('#mOk').onclick = () => {
       const motivo = q('#mMot').value.trim(), r = q('#mResp').value.trim();
-      if (motivo.length < 5){ q('#mErr').textContent = 'Informe o motivo (mínimo 5 caracteres).'; q('#mMot').focus(); return; }
+      if (!o.motivoOpcional && motivo.length < 5){ q('#mErr').textContent = 'Informe o motivo (mínimo 5 caracteres).'; q('#mMot').focus(); return; }
       if (o.remanejar){
         const d = q('#mDest').value, c = q('#mCol').value;
         if (!d || !c){ q('#mErr').textContent = 'Selecione o estabelecimento e a coluna de destino.'; return; }
@@ -1783,6 +1806,7 @@ function pedirMotivo(o){
       try { localStorage.setItem(KEY+'.resp', r); } catch(_){}
       close({tipo:q('#mTipo').value, motivo, resp:r, conta: o.conta ? (wrap.querySelector('input[name=mConta]:checked')?.value === '1') : false, dest: o.remanejar ? q('#mDest').value : null, col: o.remanejar ? q('#mCol').value : null});
     };
+    if (o.motivoPadrao) q('#mMot').value = o.motivoPadrao;
     setTimeout(() => q('#mMot').focus(), 30);
   });
 }
@@ -2174,7 +2198,7 @@ function situacaoEnvio(lista){
   if (lista.some(envioOk)) return {k:'prev', txt:'Só prévia (validada)', cls:'warn'};
   return {k:'prev', txt:'Só prévia (rejeitada)', cls:'warn'};
 }
-const chipEnvio = f => `<span class="qenvio ${f.pasta?.envio==='FINAL'?'final':'previa'}" title="${esc(f.pasta?.raw||f.nome)}">${f.pasta?.padrao ? 'ID '+esc(f.pasta.id)+' · '+f.pasta.envio : esc(f.nome)} ${envioOk(f)?'✔':'✖'}</span>`;
+const chipEnvio = f => (srvDe(f) ? '<span class="qsrv sm" title="Importada no servidor">🗄</span>' : '') + `<span class="qenvio ${f.pasta?.envio==='FINAL'?'final':'previa'}" title="${esc(f.pasta?.raw||f.nome)}">${f.pasta?.padrao ? 'ID '+esc(f.pasta.id)+' · '+f.pasta.envio : esc(f.nome)} ${envioOk(f)?'✔':'✖'}</span>`;
 function dadosControle(){
   const ref = ctrlRef || 'atual', src = compData(ref), env = enviosPorEstab();
   const desc = DESCENTR.map(id => {
@@ -2183,7 +2207,7 @@ function dadosControle(){
     const refK = new Set(rows.map(r => estKey(r.nome)));
     const novos = atual.filter(r => !refK.has(estKey(r.nome))).map(r => { const l = env[id+'|'+estKey(r.nome)] || []; return {nome:r.nome, eas:rowEas(r), envios:l, sit:situacaoEnvio(l), novo:true}; });
     const c = k => itens.filter(i => i.sit.k===k).length;
-    return {tab, ref, esperado:rows.length, itens, novos, enviados:itens.filter(i=>i.envios.length).length, finVal:c('ok'), finRej:c('rej'), prev:c('prev'), falta:c('falta')};
+    return {tab, ref, esperado:rows.length, itens, novos, exportadas:[...itens, ...novos].filter(i => bexpDe(bexpChave(id, i.nome))).length, importados:itens.filter(i=>i.envios.some(srvDe)).length, enviados:itens.filter(i=>i.envios.length).length, finVal:c('ok'), finRej:c('rej'), prev:c('prev'), falta:c('falta')};
   });
   // demais abas: houve envio/análise?
   const oesteBase = (() => { const b = state.tabs.centr?.blocos?.find(b => norm(b.titulo).includes('OESTE')); if (!b) return null;
@@ -2221,21 +2245,22 @@ function renderCtrl(){
         <div class="ctrl-h"><b>${x.tab.nome}</b><span class="pill ${x.falta?'bad':'ok'}">${x.falta ? 'Falta'+(x.falta>1?'m':'')+' '+x.falta : '✔ Completo'}</span></div>
         <div class="ctrl-n"><span>${x.enviados}</span>/ ${x.esperado} estabelecimentos enviaram</div>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        <div class="ctrl-s"><span class="pill ok">${x.finVal} final validado</span><span class="pill bad">${x.finRej} final rejeitado</span><span class="pill warn">${x.prev} só prévia</span></div>
+        <div class="ctrl-s"><span class="pill ok">${x.finVal} final validado</span><span class="pill bad">${x.finRej} final rejeitado</span><span class="pill warn">${x.prev} só prévia</span><span class="qsrv">🗄 ${x.importados} importada(s) no servidor</span><span class="bexp-n">📦 ${x.exportadas} base(s) final(is) exportada(s)</span></div>
         <div class="qcount">Referência: ${x.ref==='atual' ? 'Gestor Mapeado atual' : 'competência '+fmtComp(x.ref)} (${x.esperado} estabelecimentos)</div></div>`; }).join('')}</div>
     ${D.desc.map(x => `<details class="ctrl-det"${x.falta||x.finRej?' open':''}><summary><b>${x.tab.nome}</b> — ${x.esperado} estabelecimentos · ${x.falta} sem envio · ${x.finRej} final rejeitado · ${x.prev} só prévia</summary>
-      <div class="table-wrap"><table class="qt"><thead><tr><th>Estabelecimento</th><th>Classificação</th><th>Envios analisados</th><th>Situação</th></tr></thead><tbody>
+      <div class="table-wrap"><table class="qt"><thead><tr><th>Estabelecimento</th><th>Classificação</th><th>Envios analisados</th><th>Situação</th><th>Base exportada para envio</th></tr></thead><tbody>
         ${[...x.itens, ...x.novos].sort((a,b) => ({falta:0,rej:1,prev:2,ok:3}[a.sit.k]) - ({falta:0,rej:1,prev:2,ok:3}[b.sit.k]) || a.nome.localeCompare(b.nome)).map(i => `<tr class="${i.sit.k==='falta'?'falta':''}">
           <td><b>${esc(i.nome)}</b>${i.novo?' <span class="qtab">não consta na referência</span>':''}</td><td>${clsBadge(i.eas)}</td>
-          <td>${i.envios.map(chipEnvio).join(' ') || '<span class="qcount">—</span>'}</td><td><span class="pill ${i.sit.cls}">${i.sit.txt}</span></td></tr>`).join('')}
+          <td>${i.envios.map(chipEnvio).join(' ') || '<span class="qcount">—</span>'}</td><td><span class="pill ${i.sit.cls}">${i.sit.txt}</span></td><td>${bexpBox(x.tab.id, i.nome)}</td></tr>`).join('')}
       </tbody></table></div></details>`).join('')}
     <div class="bloco-title" style="margin-top:20px">Demais abas — houve envio e análise?</div>
-    <div class="table-wrap"><table class="qt"><thead><tr><th>Aba</th><th>Unidade</th><th>Envios analisados</th><th>Situação</th><th>Observação</th></tr></thead><tbody>
+    <div class="table-wrap"><table class="qt"><thead><tr><th>Aba</th><th>Unidade</th><th>Envios analisados</th><th>Situação</th><th>Observação</th><th>Base exportada para envio</th></tr></thead><tbody>
       ${D.outros.map(o => `<tr class="${o.sit.k==='falta'?'falta':''}"><td>${esc(o.tab.nome)}</td><td><b>${esc(o.nome)}</b></td><td>${o.envios.map(chipEnvio).join(' ') || '<span class="qcount">—</span>'}</td>
-        <td><span class="pill ${o.sit.cls}">${o.sit.k==='falta'?'✖ Sem análise':o.sit.txt}</span></td><td class="qcount">${esc(o.obs||'')}</td></tr>`).join('')}
+        <td><span class="pill ${o.sit.cls}">${o.sit.k==='falta'?'✖ Sem análise':o.sit.txt}</span></td><td class="qcount">${esc(o.obs||'')}</td><td>${bexpBox(o.tab.id, o.nome)}</td></tr>`).join('')}
     </tbody></table></div>
     ${D.semVinculo.length ? `<div class="apont aviso" style="margin-top:14px"><h4>Envios sem estabelecimento vinculado (${D.semVinculo.length})</h4>
       ${D.semVinculo.map(f => `<div>• ${esc(f.pasta?.raw || f.nome)}</div>`).join('')}<div class="qcount" style="margin-top:6px">Defina o estabelecimento em “Comparar com” na aba ANALISAR ENVIOS para que entrem no controle.</div></div>` : ''}
+    ${renderPastas()}
   </div>`;
 }
 function ctrlPDF(){
@@ -2251,16 +2276,212 @@ function ctrlPDF(){
   const envTxt = l => l.map(f => (f.pasta?.padrao ? `ID ${f.pasta.id} ${f.pasta.envio}` : f.nome) + (envioOk(f)?' (validado)':' (rejeitado)')).join('; ') || '-';
   doc.autoTable(Object.assign({startY:26, head:[['Distrito','Esperado','Enviaram','Final validado','Final rejeitado','Só prévia','Sem envio']],
     body:D.desc.map(x => [x.tab.nome, x.esperado, x.enviados, x.finVal, x.finRej, x.prev, x.falta])}, opts));
-  D.desc.forEach(x => doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+6, head:[[`${x.tab.nome} — estabelecimento`,'Envios analisados','Situação']],
-    body:[...x.itens, ...x.novos].map(i => [i.nome + (i.novo?' (não consta na referência)':''), envTxt(i.envios), i.sit.txt])}, opts)));
-  doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+6, head:[['Aba','Unidade','Envios analisados','Situação','Observação']],
-    body:D.outros.map(o => [o.tab.nome, o.nome, envTxt(o.envios), o.sit.k==='falta'?'Sem análise':o.sit.txt, o.obs||''])}, opts));
+  D.desc.forEach(x => doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+6, head:[[`${x.tab.nome} — estabelecimento`,'Envios analisados','Situação','Base exportada']],
+    body:[...x.itens, ...x.novos].map(i => [i.nome + (i.novo?' (não consta na referência)':''), envTxt(i.envios), i.sit.txt, bexpDe(bexpChave(x.tab.id, i.nome)) ? 'Sim ('+fmtTs(bexpDe(bexpChave(x.tab.id, i.nome)).ts).slice(0,10)+')' : 'Não'])}, opts)));
+  doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+6, head:[['Aba','Unidade','Envios analisados','Situação','Observação','Base exportada']],
+    body:D.outros.map(o => [o.tab.nome, o.nome, envTxt(o.envios), o.sit.k==='falta'?'Sem análise':o.sit.txt, o.obs||'', bexpDe(bexpChave(o.tab.id, o.nome)) ? 'Sim' : 'Não'])}, opts));
   const n = doc.getNumberOfPages();
   for (let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(7); doc.setTextColor(100,116,139); doc.text(`DID · Diretoria de Inteligência de Dados — SEMSA Manaus · emitido em ${new Date().toLocaleString('pt-BR')}`, 10, H-6); doc.text(`Página ${i} de ${n}`, W-10, H-6, {align:'right'}); }
   doc.save(`CONTROLE_ENVIOS_${state.competencia}.pdf`);
 }
 document.addEventListener('change', e => { if (e.target.id==='ctrlRef'){ ctrlRef = e.target.value; render(); } });
 document.addEventListener('click', e => { if (e.target.id==='ctrlPdf') ctrlPDF(); });
+
+/* ================= ABA CENTRAL — montada a partir dos envios ================= */
+const CENTRAL_COLS = ['esf','eap','esb','emulti','outras','vinc'];
+function enviosCentral(){
+  return qrpFiles.filter(f => !f.erro && !descDe(f) && f.pasta?.padrao && f.pasta.distrito === 'CENTRAL');
+}
+function linhaDoEnvio(f){
+  const d = f.data, alvo = estKey(f.pasta.nome);
+  // estabelecimento principal: o de nome igual/mais parecido com o da pasta; na falta, o primeiro do protocolo (assim Qtde. EAS = estabelecimentos exportados)
+  const toks = n => new Set(norm(n).split(/\W+/).filter(w => w.length > 2 && !['USF','UBS','DE','DA','DO','DOS','DAS'].includes(w)));
+  const tp = toks(f.pasta.nome), sim = e => { const te = toks(e.nome), i = [...tp].filter(w => te.has(w)).length; return i / (new Set([...tp, ...te]).size || 1); };
+  const main = d.estabelecimentos.find(e => estKey(e.nome) === alvo) || d.estabelecimentos.find(e => estKey(e.nome).includes(alvo) || alvo.includes(estKey(e.nome)))
+    || d.estabelecimentos.slice().sort((x,y) => sim(y) - sim(x)).find(e => sim(e) > 0) || d.estabelecimentos[0] || null;
+  const fs = {}; CENTRAL_COLS.forEach(k => fs[k] = []);
+  d.equipes.forEach(e => {
+    const k = TIPO_KEY[e.sigla];
+    if (k && CENTRAL_COLS.includes(k)){ const v = e.nome.replace(new RegExp('^\\s*' + e.sigla + '[\\s\\-_]*', 'i'), '').trim() || e.nome; fs[k].push({v}); }
+    else fs.outras.push({v: e.nome});
+  });
+  d.estabelecimentos.filter(e => e !== main).forEach(e => fs.vinc.push({v:e.nome}));
+  const nomeIgual = main && (estKey(main.nome) === alvo || estKey(main.nome).includes(alvo) || alvo.includes(estKey(main.nome)));
+  return {nome: (nomeIgual ? main.nome : f.pasta.nome).toUpperCase().trim(), mainCnes: main?.cnes, f:fs, envio:f};
+}
+function planoCentral(){
+  const grupos = {};
+  enviosCentral().forEach(f => { const k = estKey(f.pasta.nome); (grupos[k] = grupos[k] || []).push(f); });
+  const escolhidos = Object.values(grupos).map(l => l.sort((a,b) => ((b.pasta.envio==='FINAL')-(a.pasta.envio==='FINAL')) || (b.pasta.ord||'').localeCompare(a.pasta.ord||''))[0]);
+  const rows = state.tabs.central.rows, cols = TABS.find(t=>t.id==='central').cols;
+  return escolhidos.map(f => {
+    const nova = linhaDoEnvio(f), atual = rows.find(r => estKey(r.nome) === estKey(nova.nome) || estKey(r.nome) === estKey(f.pasta.nome));
+    const eqN = rowTeams(nova, cols), easN = rowEas(nova);
+    return {nova, atual, eqA: atual ? rowTeams(atual, cols) : null, easA: atual ? rowEas(atual) : null, eqN, easN};
+  }).sort((a,b) => a.nova.nome.localeCompare(b.nova.nome));
+}
+function centralPainel(){
+  const n = enviosCentral().length, info = state.centralInfo;
+  return `<div class="cpanel">
+    <div><b>Aba montada a partir dos envios</b> das pastas <code>CENTRAL-ID_…</code>: estabelecimentos, equipes (por tipo) e unidades vinculadas vêm do protocolo .qrp de cada envio (o FINAL mais recente; na falta, a prévia mais recente).
+      Serve de referência do Gestor Mapeado para a próxima competência.
+      ${info ? `<div class="qcount" style="margin-top:4px">Última atualização: ${fmtTs(info.ts)} · envios da competência ${fmtComp(info.comp)} · ${info.n} estabelecimento(s) · referência para ${fmtComp(info.ref)}</div>` : ''}</div>
+    <button class="btn btn-success" id="centralGo"${n?'':' disabled style="opacity:.5;cursor:not-allowed"'} title="${n?'':'Carregue os envios na aba ANALISAR ENVIOS'}">⇪ Atualizar a partir dos envios (${n})</button>
+  </div>`;
+}
+function proxComp(c){ let a = +c.slice(0,4), m = +c.slice(4,6) + 1; if (m > 12){ m = 1; a++; } return `${a}${String(m).padStart(2,'0')}`; }
+async function atualizarCentral(){
+  const plano = planoCentral(); if (!plano.length){ toast('Nenhum envio CENTRAL carregado'); return; }
+  const ref = proxComp(state.competencia);
+  const tab = (x) => x.atual ? (x.eqA===x.eqN && x.easA===x.easN ? 'Sem mudança nos totais' : `Atualizado: equipes ${x.eqA} → ${x.eqN} · EAS ${x.easA} → ${x.easN}`) : `Novo: ${x.eqN} equipe(s) · ${x.easN} EAS`;
+  const m = await pedirMotivo({titulo:'Atualizar a aba CENTRAL a partir dos envios', tipo:'Atualização pelos envios', tipos:['Atualização pelos envios'],
+    motivoPadrao:`Gestor Mapeado CENTRAL montado a partir dos envios da competência ${fmtComp(state.competencia)}, como referência para ${fmtComp(ref)}.`,
+    linhas:[`<b>${plano.length}</b> estabelecimento(s) a partir dos envios carregados:`,
+      `<div class="mlist">${plano.map(x => `<div><b>${esc(x.nova.nome)}</b> <span class="qcount">ID ${esc(x.nova.envio.pasta.id)} · ${x.nova.envio.pasta.envio} — ${tab(x)}</span></div>`).join('')}</div>`,
+      'As equipes e unidades vinculadas desses estabelecimentos serão substituídas pelas do protocolo. Os demais estabelecimentos da aba são mantidos.']});
+  if (!m) return;
+  const rows = state.tabs.central.rows;
+  plano.forEach(x => {
+    if (x.atual){ x.atual.nome = x.nova.nome; x.atual.f = x.nova.f; x.atual.cnes = x.nova.mainCnes; }
+    else rows.push({id:uid(), nome:x.nova.nome, f:x.nova.f, cnes:x.nova.mainCnes});
+    const r = x.atual || rows[rows.length-1];
+    logHist({tabId:'central', tab:'CENTRAL', rowId:r.id, est:r.nome, col:'—', eq:`QRP ID ${x.nova.envio.pasta.id} ${x.nova.envio.pasta.envio}`, acao:'Atualização pelos envios',
+      de: x.atual ? `${x.eqA} equipes · ${x.easA} EAS` : '(novo)', para:`${x.eqN} equipes · ${x.easN} EAS`, motivo:m.motivo, resp:m.resp});
+  });
+  rows.sort((a,b) => a.nome.localeCompare(b.nome));
+  state.centralInfo = {ts:new Date().toISOString(), comp:state.competencia, ref, n:plano.length};
+  enviosCentral().forEach(f => { f.matchId = autoMatch(f.data, f.pasta); f.mainCnes = null; });
+  save(); render(); toast('Aba CENTRAL atualizada e registrada no histórico');
+}
+document.addEventListener('click', e => { if (e.target.id === 'centralGo') atualizarCentral(); });
+
+/* ================= IMPORTAÇÃO NA BASE SERVIDOR (SCNES da gestão municipal) ================= */
+const srvDe = f => (state.qrpSrv || {})[ignKey(f)] || null;
+async function marcarServidor(lista, ligar){
+  lista = lista.filter(f => !f.erro && (ligar ? !srvDe(f) : !!srvDe(f)));
+  if (!lista.length){ toast(ligar ? 'Os envios selecionados já estão assinalados' : 'Nada a desfazer'); return; }
+  const nomes = lista.map(f => `${f.pasta?.padrao ? 'ID '+f.pasta.id+' · '+f.pasta.envio+' · ' : ''}${qName(f)}`);
+  const pend = lista.filter(f => !envioOk(f));
+  const m = await pedirMotivo(ligar ? {
+      titulo:'Assinalar importação na base servidor', tipo:'Importação no servidor', tipos:['Importação no servidor'],
+      motivoOpcional: !pend.length, rotuloMotivo: pend.length ? 'Justificativa (há envio não validado)' : 'Observação (opcional)',
+      linhas:[`Confirma que ${lista.length > 1 ? 'as bases abaixo já foram importadas' : 'a base abaixo já foi importada'} na <b>base SCNES do servidor</b> da gestão municipal?`,
+        `<div class="mlist">${nomes.map(esc).map(n => `<div>${n}</div>`).join('')}</div>`,
+        ...(pend.length ? [`<b style="color:#be123c">${pend.length} envio(s) não está(ão) VALIDADO(S)</b> — informe a justificativa.`] : [])]}
+    : {titulo:'Desfazer marcação de importação', tipo:'Importação desfeita', tipos:['Importação desfeita'],
+      linhas:[`<div class="mlist">${nomes.map(esc).map(n => `<div>${n}</div>`).join('')}</div>`, 'A base volta a constar como <b>não importada</b> no servidor.']});
+  if (!m) return;
+  state.qrpSrv = state.qrpSrv || {};
+  lista.forEach(f => {
+    const r = analisar(f), tabN = r.x ? r.x.tab.nome : (f.pasta?.distrito || '-');
+    if (ligar) state.qrpSrv[ignKey(f)] = {ts:new Date().toISOString(), resp:m.resp, obs:m.motivo};
+    else delete state.qrpSrv[ignKey(f)];
+    logHist({tab:tabN, rowId:r.x?.row.id, est:qName(f, r), col:'—', eq:`QRP ${f.pasta?.padrao ? 'ID '+f.pasta.id+' ' : ''}${f.pasta?.envio||''}`.trim(), acao:m.tipo,
+      de: ligar ? 'Não importada' : 'Importada no servidor', para: ligar ? 'Importada no servidor' : 'Não importada', motivo: m.motivo || 'Base importada na base SCNES do servidor', resp:m.resp});
+  });
+  save(); render(); toast(ligar ? `${lista.length} base(s) assinalada(s) como importada(s) no servidor` : 'Marcação desfeita');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-qsrv]'); if (b){ const f = qrpFiles.find(q => q.id === b.dataset.qsrv); if (f) marcarServidor([f], !srvDe(f)); return; }
+  if (e.target.id === 'impSrv'){ const l = impCandidatos().filter(impMarcado).map(c => c.f); l.length ? marcarServidor(l, true) : toast('Selecione as bases na lista'); }
+});
+
+/* ================= BASES FINAIS EXPORTADAS PARA AS UNIDADES ================= */
+/* Após o envio final da gestão municipal ao DATASUS, cada estabelecimento recebe sua base final para importar na base local. */
+const bexpMapa = () => { state.baseExp = state.baseExp || {}; return (state.baseExp[state.competencia] = state.baseExp[state.competencia] || {}); };
+const bexpDe = k => (state.baseExp?.[state.competencia] || {})[k] || null;
+const bexpChave = (tabId, nome) => tabId + '|' + estKey(nome);
+function bexpBox(tabId, nome){
+  const k = bexpChave(tabId, nome), b = bexpDe(k);
+  return `<label class="bexp${b?' on':''}" title="${b ? `Base final exportada em ${fmtTs(b.ts)}${b.resp?' por '+esc(b.resp):''}` : 'Assinalar: base final exportada para envio à unidade'}">
+    <input type="checkbox" data-bexp="${esc(k)}" data-bnome="${esc(nome)}" data-btab="${tabId}"${b?' checked':''}> ${b ? fmtTs(b.ts).slice(0,10) : 'Exportada'}</label>`;
+}
+async function alternarBexp(cb){
+  const k = cb.dataset.bexp, nome = cb.dataset.bnome, tab = TABS.find(t => t.id === cb.dataset.btab), atual = bexpDe(k);
+  let resp = ''; try { resp = localStorage.getItem(KEY+'.resp') || ''; } catch(_){}
+  if (!atual){
+    bexpMapa()[k] = {ts:new Date().toISOString(), resp};
+    logHist({tabId:tab?.id, tab:tab?.nome||'-', est:nome, col:'—', eq:'Base final', acao:'Base final exportada', de:'Não exportada', para:'Exportada para envio', motivo:`Base final da competência ${fmtComp(state.competencia)} exportada para envio à unidade`, resp});
+  } else {
+    cb.checked = true;
+    const m = await pedirMotivo({titulo:'Desmarcar base exportada', tipo:'Exportação desfeita', tipos:['Exportação desfeita'],
+      linhas:[`<b>${esc(tab?.nome||'')}</b> · ${esc(nome)}`, `Assinalada em ${fmtTs(atual.ts)}${atual.resp?' por '+esc(atual.resp):''}.`]});
+    if (!m) return;
+    delete bexpMapa()[k];
+    logHist({tabId:tab?.id, tab:tab?.nome||'-', est:nome, col:'—', eq:'Base final', acao:'Exportação desfeita', de:'Exportada para envio', para:'Não exportada', motivo:m.motivo, resp:m.resp});
+  }
+  save(); render();
+}
+document.addEventListener('change', e => { if (e.target.matches('[data-bexp]')) alternarBexp(e.target); });
+
+/* --- pastas vazias "DISTRITO - ESTABELECIMENTO - IMPORTAÇÃO" para cada EAS que enviou a FINAL --- */
+let pastasSel = {}, pastasRun = null;
+const nomeSeguro = s => String(s).replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').replace(/[. ]+$/,'').trim().slice(0, 150);
+function eqsComFinal(){
+  const m = {};
+  qrpFiles.filter(f => !f.erro && !descDe(f) && f.pasta?.envio === 'FINAL').forEach(f => {
+    const x = f.matchId ? findRow(f.matchId) : null;
+    const tabId = x ? x.tab.id : 'sem', nome = x ? x.row.nome : (f.pasta.nome || f.nome);
+    const distrito = f.pasta?.padrao ? f.pasta.distrito : (x ? x.tab.nome.replace(/^DISA\s+/,'') : 'SEM DISTRITO');
+    const k = distrito + '|' + tabId + '|' + estKey(nome);
+    if (!m[k] || (f.pasta.ord||'') > (m[k].f.pasta.ord||'')) m[k] = {k, f, tabId, nome, distrito, pasta: nomeSeguro(`${distrito} - ${nome} - IMPORTAÇÃO`)};
+  });
+  return Object.values(m).sort((a,b) => a.distrito.localeCompare(b.distrito) || a.nome.localeCompare(b.nome));
+}
+const pastaMarcada = i => pastasSel[i.k] ?? true;
+function renderPastas(){
+  const l = eqsComFinal(), sel = l.filter(pastaMarcada), suporte = !!window.showDirectoryPicker;
+  return `<div class="bloco-title" style="margin-top:22px">Bases finais para as unidades — pastas de importação</div>
+    <div class="cpanel" style="align-items:flex-start">
+      <div>Cria uma <b>pasta vazia</b> para cada estabelecimento que enviou a base <b>FINAL</b>, com o nome <code>DISTRITO - ESTABELECIMENTO - IMPORTAÇÃO</code>, para depois guardar nela a base final exportada após o processamento no DATASUS e enviá-la à unidade.
+        Você escolhe onde as pastas serão criadas; pastas que já existirem são mantidas como estão.
+        ${!suporte ? '<div class="qcount" style="color:#be123c;margin-top:4px">Requer Google Chrome ou Microsoft Edge, com o sistema aberto pelo GitHub Pages.</div>' : ''}</div>
+      <button class="btn btn-success" id="pastasGo"${!suporte||!sel.length||pastasRun?.st==='run'?' disabled style="opacity:.5;cursor:not-allowed"':''}>📁 Criar ${sel.length} pasta(s) vazia(s)</button>
+    </div>
+    ${!l.length ? '<div class="empty" style="background:#fff;border:1px solid var(--line);border-radius:12px">Nenhum envio FINAL carregado. Carregue as pastas em ⇪ ANALISAR ENVIOS.</div>' : `
+    <div class="table-wrap"><table class="qt"><thead><tr><th style="width:34px"><input type="checkbox" id="pastasAll"${l.every(pastaMarcada)?' checked':''}></th><th>Distrito</th><th>Estabelecimento</th><th>Envio FINAL</th><th>Pasta a criar</th><th>Base exportada</th><th>Situação</th></tr></thead><tbody>
+      ${l.map(i => { const r = pastasRun?.itens.find(x => x.k === i.k);
+        return `<tr><td><input type="checkbox" data-pasta="${esc(i.k)}"${pastaMarcada(i)?' checked':''}></td><td><span class="qdist">${esc(i.distrito)}</span></td><td><b>${esc(i.nome)}</b></td>
+        <td>${chipEnvio(i.f)}</td><td style="font-family:ui-monospace,Consolas,monospace;font-size:11.5px">📁 ${esc(i.pasta)}</td>
+        <td>${i.tabId !== 'sem' ? bexpBox(i.tabId, i.nome) : '—'}</td>
+        <td>${r ? `<span class="pill ${r.st==='ok'?'ok':r.st==='existe'?'muted':'bad'}">${r.st==='ok'?'✔ Criada':r.st==='existe'?'Já existia':'✖ '+esc(r.msg)}</span>` : '<span class="qcount">—</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    ${pastasRun?.st==='done' ? `<div class="apont good" style="margin-top:12px"><h4>Pastas criadas em “${esc(pastasRun.raiz)}”</h4>${pastasRun.itens.filter(x=>x.st==='ok').length} criada(s) · ${pastasRun.itens.filter(x=>x.st==='existe').length} já existia(m) · ${pastasRun.itens.filter(x=>x.st==='err').length} com erro</div>` : ''}`}`;
+}
+async function criarPastas(){
+  const l = eqsComFinal().filter(pastaMarcada); if (!l.length) return;
+  let raiz;
+  try { raiz = await window.showDirectoryPicker({id:'gm-pastas-finais', mode:'readwrite'}); }
+  catch(e){ if (e.name !== 'AbortError') toast('Não foi possível abrir a pasta: '+e.message); return; }
+  if (await raiz.queryPermission({mode:'readwrite'}) !== 'granted' && await raiz.requestPermission({mode:'readwrite'}) !== 'granted'){ toast('Permissão de gravação negada'); return; }
+  pastasRun = {st:'run', raiz:raiz.name, itens:[]};
+  for (const i of l){
+    const it = {k:i.k, nome:i.pasta, st:'err', msg:''};
+    try {
+      let existe = false; try { await raiz.getDirectoryHandle(i.pasta); existe = true; } catch(_){}
+      if (existe) it.st = 'existe';
+      else {
+        let d = await raiz.getDirectoryHandle(i.pasta, {create:true}), rel = await raiz.resolve(d);
+        if (!rel || rel.length !== 1 || await d.isSameEntry(raiz)){   // sistema de arquivos sem acentos: usa IMPORTACAO
+          const alt = i.pasta.normalize('NFD').replace(/[̀-ͯ]/g,'');
+          d = await raiz.getDirectoryHandle(alt, {create:true}); rel = await raiz.resolve(d);
+          if (!rel || rel.length !== 1) throw new Error('pasta não confirmada'); it.nome = alt;
+        }
+        it.st = 'ok';
+      }
+    } catch(e){ it.msg = e.message; }
+    pastasRun.itens.push(it);
+  }
+  pastasRun.st = 'done';
+  logHist({tab:'—', est:`${pastasRun.itens.filter(x=>x.st==='ok').length} pasta(s) criada(s)`, col:'—', eq:'Pastas de importação', acao:'Pastas criadas', de:'', para:raiz.name,
+    motivo:`Pastas vazias para as bases finais da competência ${fmtComp(state.competencia)}`, resp:(()=>{ try { return localStorage.getItem(KEY+'.resp')||''; } catch(_){ return ''; } })()});
+  save(); render(); toast(`${pastasRun.itens.filter(x=>x.st==='ok').length} pasta(s) criada(s) em ${raiz.name}`);
+}
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-pasta]')){ pastasSel[e.target.dataset.pasta] = e.target.checked; render(); }
+  if (e.target.id === 'pastasAll'){ eqsComFinal().forEach(i => pastasSel[i.k] = e.target.checked); render(); }
+});
+document.addEventListener('click', e => { if (e.target.id === 'pastasGo') criarPastas(); });
 
 /* ================= INÍCIO ================= */
 state = load();
